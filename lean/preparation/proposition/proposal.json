@@ -1,0 +1,118 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $\\sigma_1,\\sigma_2,\\sigma_3$ be the Pauli matrices and $I$ the $2\\times 2$ identity. For real parameters $\\alpha\\ge0$, $0<|\\tau|<1$ and $\\alpha^2+\\tau^2\\le1$, consider the classical–quantum (CQ) channel $\\Phi_{\\alpha,\\tau}$ on complex $2\\times2$ matrices defined by\n\n$$\n\\Phi_{\\alpha,\\tau}(w_0 I+w_1\\sigma_1+w_2\\sigma_2+w_3\\sigma_3)\n = w_0 I+\\alpha w_1\\sigma_1+\\tau w_0\\sigma_3 .\n$$",
+      "id": "channel",
+      "lean_fragment": "def hiaiRuskaiSigma1 : Matrix (Fin 2) (Fin 2) ℂ :=\n  !![0, 1; 1, 0]\n\ndef hiaiRuskaiSigma3 : Matrix (Fin 2) (Fin 2) ℂ :=\n  !![1, 0; 0, -1]\n\n/-- The non-unital CQ family of Hiai–Ruskai, §6. -/\nnoncomputable def hiaiRuskaiChannel (alpha tau : ℝ)\n    (X : Matrix (Fin 2) (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=\n  let w0 := Matrix.trace X / 2\n  let w1 := Matrix.trace (hiaiRuskaiSigma1 * X) / 2\n  w0 • (1 : Matrix (Fin 2) (Fin 2) ℂ) +\n    ((alpha : ℂ) * w1) • hiaiRuskaiSigma1 + ((tau : ℂ) * w0) • hiaiRuskaiSigma3",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $\\sigma_1,\\sigma_2,\\sigma_3$ be the Pauli matrices and $I$ the $2\\times 2$ identity. For real parameters $\\alpha\\ge0$, $0<|\\tau|<1$ and $\\alpha^2+\\tau^2\\le1$, consider the classical–quantum (CQ) channel $\\Phi_{\\alpha,\\tau}$ on complex $2\\times2$ matrices defined by",
+      "id": "parameters",
+      "lean_fragment": "def hiaiRuskaiAdmissible (alpha tau : ℝ) : Prop :=\n  0 ≤ alpha ∧ 0 < |tau| ∧ |tau| < 1 ∧ alpha^2 + tau^2 ≤ 1\n\n/-- Hiai–Ruskai Conjecture 6.3, equality in all three bounds (45c)–(45e). -/\ndef wishpool_target_prop : Prop :=\n  ∀ alpha tau : ℝ, hiaiRuskaiAdmissible alpha tau →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Here $\\langle X,Y\\rangle=\\operatorname{Tr}(X^*Y)$, and in an orthonormal eigenbasis of $\\rho$ with eigenvalues $\\lambda_i$,\n\n$$\n(\\Omega_\\rho^\\kappa(X))_{ij}\n = \\frac{\\kappa(\\lambda_i/\\lambda_j)}{\\lambda_j}\\,X_{ij}.\n$$",
+      "id": "metric_operator",
+      "lean_fragment": "noncomputable def hiaiRuskaiOmegaHermitian (k : ℝ → ℝ)\n    (rho : Matrix (Fin 2) (Fin 2) ℂ) (h : rho.IsHermitian)\n    (X : Matrix (Fin 2) (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=\n  let U : Matrix (Fin 2) (Fin 2) ℂ := h.eigenvectorUnitary\n  let lam := h.eigenvalues\n  let Y := Uᴴ * X * U\n  let Z : Matrix (Fin 2) (Fin 2) ℂ := fun i j =>\n    ((k (lam i / lam j) / lam j : ℝ) : ℂ) * Y i j\n  U * Z * Uᴴ\n\nnoncomputable def hiaiRuskaiOmega (k : ℝ → ℝ) (rho X : Matrix (Fin 2) (Fin 2) ℂ) :\n    Matrix (Fin 2) (Fin 2) ℂ :=\n  if h : rho.IsHermitian then hiaiRuskaiOmegaHermitian k rho h X else 0\n\nnoncomputable def hiaiRuskaiMetric (k : ℝ → ℝ) (rho A : Matrix (Fin 2) (Fin 2) ℂ) : ℝ :=\n  (Matrix.trace (Aᴴ * hiaiRuskaiOmega k rho A)).re",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a metric kernel $\\kappa$, define its Riemannian contraction coefficient by\n\n$$\n\\eta_\\kappa^{\\mathrm{Riem}}(\\Phi)\n = \\sup_{\\substack{\\rho>0,\\ \\operatorname{Tr}\\rho=1\\\\\n                   A=A^*,\\ \\operatorname{Tr}A=0,\\ A\\ne0}}\n   \\frac{\\langle\\Phi(A),\\Omega_{\\Phi(\\rho)}^\\kappa(\\Phi(A))\\rangle}\n        {\\langle A,\\Omega_\\rho^\\kappa(A)\\rangle}.\n$$",
+      "id": "coefficient",
+      "lean_fragment": "noncomputable def hiaiRuskaiMetric (k : ℝ → ℝ) (rho A : Matrix (Fin 2) (Fin 2) ℂ) : ℝ :=\n  (Matrix.trace (Aᴴ * hiaiRuskaiOmega k rho A)).re\n\nnoncomputable def hiaiRuskaiRatio (k : ℝ → ℝ) (alpha tau : ℝ)\n    (rho A : Matrix (Fin 2) (Fin 2) ℂ) : ℝ :=\n  hiaiRuskaiMetric k (hiaiRuskaiChannel alpha tau rho) (hiaiRuskaiChannel alpha tau A) /\n    hiaiRuskaiMetric k rho A\n\n/-- Equation (19), with all positive definite states and nonzero traceless Hermitian tangents. -/\nnoncomputable def hiaiRuskaiEta (k : ℝ → ℝ) (alpha tau : ℝ) : ℝ :=\n  sSup {z : ℝ |\n    ∃ rho : {rho : Matrix (Fin 2) (Fin 2) ℂ // rho.PosDef ∧ Matrix.trace rho = 1},\n      ∃ A : Matrix (Fin 2) (Fin 2) ℂ,\n        (A.IsHermitian ∧ Matrix.trace A = 0) ∧ A ≠ 0 ∧\n          z = hiaiRuskaiRatio k alpha tau rho.val A}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use the dual Wigner–Yanase, geometric, and Bogoliubov–Kubo–Mori kernels\n\n$$\n\\kappa_{\\widehat{\\mathrm{WY}}}(x)=\\frac{(1+\\sqrt{x})^2}{4x},\\qquad\n\\kappa_{\\mathrm{geom}}(x)=x^{-1/2},\\qquad\n\\kappa_{\\mathrm{BKM}}(x)=\\frac{\\log x}{x-1}\\quad(x\\ne1).\n$$\n\nwith $\\kappa_{\\mathrm{BKM}}(1)=1$ by continuous extension. Do all three equalities hold for every admissible $(\\alpha,\\tau)$?",
+      "id": "kernels",
+      "lean_fragment": "noncomputable def hiaiRuskaiDualWY (x : ℝ) : ℝ :=\n  (1 + Real.sqrt x)^2 / (4*x)\n\ndef hiaiRuskaiAdmissible (alpha tau : ℝ) : Prop :=\n  0 ≤ alpha ∧ 0 < |tau| ∧ |tau| < 1 ∧ alpha^2 + tau^2 ≤ 1\n\n/-- Hiai–Ruskai Conjecture 6.3, equality in all three bounds (45c)–(45e). -/\ndef wishpool_target_prop : Prop :=\n  ∀ alpha tau : ℝ, hiaiRuskaiAdmissible alpha tau →\n    hiaiRuskaiEta hiaiRuskaiDualWY alpha tau =\n        alpha^2 * (1 + Real.sqrt (1-tau^2)) / (2*(1-tau^2)) ∧\n    hiaiRuskaiEta (fun x : ℝ => Real.rpow x (-1/2)) alpha tau =\n        alpha^2 / Real.sqrt (1-tau^2) ∧\n    hiaiRuskaiEta (dslope Real.log 1) alpha tau =\n        alpha^2 * Real.log ((1+tau)/(1-tau)) / (2*tau)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\eta_{\\widehat{\\mathrm{WY}}}^{\\mathrm{Riem}}(\\Phi_{\\alpha,\\tau})\n &=\\frac{\\alpha^2(1+\\sqrt{1-\\tau^2})}{2(1-\\tau^2)},\\\\",
+      "id": "dual_wy_equality",
+      "lean_fragment": "  ∀ alpha tau : ℝ, hiaiRuskaiAdmissible alpha tau →\n    hiaiRuskaiEta hiaiRuskaiDualWY alpha tau =\n        alpha^2 * (1 + Real.sqrt (1-tau^2)) / (2*(1-tau^2)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\eta_{\\mathrm{geom}}^{\\mathrm{Riem}}(\\Phi_{\\alpha,\\tau})\n &=\\frac{\\alpha^2}{\\sqrt{1-\\tau^2}},\\\\",
+      "id": "geometric_equality",
+      "lean_fragment": "    hiaiRuskaiEta (fun x : ℝ => Real.rpow x (-1/2)) alpha tau =\n        alpha^2 / Real.sqrt (1-tau^2) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\eta_{\\mathrm{BKM}}^{\\mathrm{Riem}}(\\Phi_{\\alpha,\\tau})\n &=\\frac{\\alpha^2}{2\\tau}\\log\\frac{1+\\tau}{1-\\tau}.",
+      "id": "bkm_equality",
+      "lean_fragment": "    hiaiRuskaiEta (dslope Real.log 1) alpha tau =\n        alpha^2 * Real.log ((1+tau)/(1-tau)) / (2*tau)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-7f007ad4391295ec9c7ded3bee24381cc6d49e9c",
+  "reading": {
+    "en": {
+      "contribution": "The formal target states the three exact values with the full state and tangent supremum for every admissible real parameter pair.",
+      "credit": "Hiai and Ruskai posed Conjecture 6.3, established the three lower bounds, and proved geometric equality on the complete positivity boundary. The fixed TrureTuring theorem proves all three equalities in the stated range.",
+      "motivation": "The sharp coefficients quantify how much a non-unital qubit CQ channel can contract each of three monotone Riemannian metrics.",
+      "statement": "Let $\\sigma_1,\\sigma_2,\\sigma_3$ be the Pauli matrices and $I$ the $2\\times 2$ identity. For real parameters $\\alpha\\ge0$, $0<|\\tau|<1$ and $\\alpha^2+\\tau^2\\le1$, consider the classical–quantum (CQ) channel $\\Phi_{\\alpha,\\tau}$ on complex $2\\times2$ matrices defined by\n\n$$\n\\Phi_{\\alpha,\\tau}(w_0 I+w_1\\sigma_1+w_2\\sigma_2+w_3\\sigma_3)\n = w_0 I+\\alpha w_1\\sigma_1+\\tau w_0\\sigma_3 .\n$$\n\nFor a metric kernel $\\kappa$, define its Riemannian contraction coefficient by\n\n$$\n\\eta_\\kappa^{\\mathrm{Riem}}(\\Phi)\n = \\sup_{\\substack{\\rho>0,\\ \\operatorname{Tr}\\rho=1\\\\\n                   A=A^*,\\ \\operatorname{Tr}A=0,\\ A\\ne0}}\n   \\frac{\\langle\\Phi(A),\\Omega_{\\Phi(\\rho)}^\\kappa(\\Phi(A))\\rangle}\n        {\\langle A,\\Omega_\\rho^\\kappa(A)\\rangle}.\n$$\n\nHere $\\langle X,Y\\rangle=\\operatorname{Tr}(X^*Y)$, and in an orthonormal eigenbasis of $\\rho$ with eigenvalues $\\lambda_i$,\n\n$$\n(\\Omega_\\rho^\\kappa(X))_{ij}\n = \\frac{\\kappa(\\lambda_i/\\lambda_j)}{\\lambda_j}\\,X_{ij}.\n$$\n\nUse the dual Wigner–Yanase, geometric, and Bogoliubov–Kubo–Mori kernels\n\n$$\n\\kappa_{\\widehat{\\mathrm{WY}}}(x)=\\frac{(1+\\sqrt{x})^2}{4x},\\qquad\n\\kappa_{\\mathrm{geom}}(x)=x^{-1/2},\\qquad\n\\kappa_{\\mathrm{BKM}}(x)=\\frac{\\log x}{x-1}\\quad(x\\ne1).\n$$\n\nwith $\\kappa_{\\mathrm{BKM}}(1)=1$ by continuous extension. Do all three equalities hold for every admissible $(\\alpha,\\tau)$?\n\n$$\n\\begin{aligned}\n\\eta_{\\widehat{\\mathrm{WY}}}^{\\mathrm{Riem}}(\\Phi_{\\alpha,\\tau})\n &=\\frac{\\alpha^2(1+\\sqrt{1-\\tau^2})}{2(1-\\tau^2)},\\\\\n\\eta_{\\mathrm{geom}}^{\\mathrm{Riem}}(\\Phi_{\\alpha,\\tau})\n &=\\frac{\\alpha^2}{\\sqrt{1-\\tau^2}},\\\\\n\\eta_{\\mathrm{BKM}}^{\\mathrm{Riem}}(\\Phi_{\\alpha,\\tau})\n &=\\frac{\\alpha^2}{2\\tau}\\log\\frac{1+\\tau}{1-\\tau}.\n\\end{aligned}\n$$",
+      "title": "Hiai–Ruskai Conjecture 6.3 on exact Riemannian contraction coefficients of qubit CQ channels"
+    },
+    "zh": {
+      "contribution": "形式命题保留全部正定态与非零无迹 Hermitian 切矩阵上的上确界，并对每组允许的实参数要求三个等式同时成立。",
+      "credit": "Fumio Hiai 与 Mary Beth Ruskai 提出了猜想 6.3，证明三个下界以及几何核在完全正性边界上的等式。固定版本的 TrureTuring 声明证明题设范围内的三个等式。",
+      "motivation": "三个精确系数刻画同一族非保幺量子比特经典–量子信道对三种单调黎曼度量的最大收缩比。",
+      "statement": "设 $\\sigma_1,\\sigma_2,\\sigma_3$ 为 Pauli 矩阵，$I$ 为 $2\\times2$ 单位矩阵。对满足 $\\alpha\\ge0$、$0<|\\tau|<1$ 和 $\\alpha^2+\\tau^2\\le1$ 的实参数，考虑复 $2\\times2$ 矩阵上的经典–量子（CQ）信道 $\\Phi_{\\alpha,\\tau}$，其作用为\n\n$$\n\\Phi_{\\alpha,\\tau}(w_0 I+w_1\\sigma_1+w_2\\sigma_2+w_3\\sigma_3)\n = w_0 I+\\alpha w_1\\sigma_1+\\tau w_0\\sigma_3 .\n$$\n\n给定度量核 $\\kappa$，其黎曼收缩系数定义为\n\n$$\n\\eta_\\kappa^{\\mathrm{Riem}}(\\Phi)\n = \\sup_{\\substack{\\rho>0,\\ \\operatorname{Tr}\\rho=1\\\\\n                   A=A^*,\\ \\operatorname{Tr}A=0,\\ A\\ne0}}\n   \\frac{\\langle\\Phi(A),\\Omega_{\\Phi(\\rho)}^\\kappa(\\Phi(A))\\rangle}\n        {\\langle A,\\Omega_\\rho^\\kappa(A)\\rangle}.\n$$\n\n其中 $\\langle X,Y\\rangle=\\operatorname{Tr}(X^*Y)$。在 $\\rho$ 的一组正交归一特征基下，记特征值为 $\\lambda_i$，则\n\n$$\n(\\Omega_\\rho^\\kappa(X))_{ij}\n = \\frac{\\kappa(\\lambda_i/\\lambda_j)}{\\lambda_j}\\,X_{ij}.\n$$\n\n取对偶 Wigner–Yanase 核、几何核和 Bogoliubov–Kubo–Mori 核\n\n$$\n\\kappa_{\\widehat{\\mathrm{WY}}}(x)=\\frac{(1+\\sqrt{x})^2}{4x},\\qquad\n\\kappa_{\\mathrm{geom}}(x)=x^{-1/2},\\qquad\n\\kappa_{\\mathrm{BKM}}(x)=\\frac{\\log x}{x-1}\\quad(x\\ne1).\n$$\n\n并以连续延拓定义 $\\kappa_{\\mathrm{BKM}}(1)=1$。对每组满足上述条件的 $(\\alpha,\\tau)$，下列三个等式是否同时成立？\n\n$$\n\\begin{aligned}\n\\eta_{\\widehat{\\mathrm{WY}}}^{\\mathrm{Riem}}(\\Phi_{\\alpha,\\tau})\n &=\\frac{\\alpha^2(1+\\sqrt{1-\\tau^2})}{2(1-\\tau^2)},\\\\\n\\eta_{\\mathrm{geom}}^{\\mathrm{Riem}}(\\Phi_{\\alpha,\\tau})\n &=\\frac{\\alpha^2}{\\sqrt{1-\\tau^2}},\\\\\n\\eta_{\\mathrm{BKM}}^{\\mathrm{Riem}}(\\Phi_{\\alpha,\\tau})\n &=\\frac{\\alpha^2}{2\\tau}\\log\\frac{1+\\tau}{1-\\tau}.\n\\end{aligned}\n$$",
+      "title": "单量子比特经典–量子信道的精确黎曼收缩系数（Hiai–Ruskai 猜想 6.3）"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-165342-E339-HiaiRuskaiCQContractionCoefficients",
+  "review_scope": {
+    "boundary_cases": "The disk boundary, α = 0 and both signs of τ are covered. τ = 0 has the unital coefficient in Theorem 6.1. At |τ| = 1 the output is pure and the source uses its support convention for the metric.",
+    "correspondence": {
+      "conclusion": "For every admissible pair the three coefficients equal the dual WY, geometric and BKM right-hand sides in (45c), (45d) and (45e) respectively.",
+      "correspondence": "Each exact manuscript excerpt has a matching frozen Lean fragment. The adjoining universal binder and conjunction encode the original request to prove all three lower bounds are optimal.",
+      "definitions": "The channel agrees by Pauli trace orthogonality. The spectral metric and quotient agree with §2.1 and §2.4, and all three kernels match the source.",
+      "hypotheses": "The formal domain uses real α and τ, 0 ≤ α, 0 < |τ| < 1 and α² + τ² ≤ 1. Input states are positive definite with trace one and tangents are nonzero traceless Hermitian matrices.",
+      "reviewer": "site-review-OYtvJDRwd6kg0I7Gw7_uNRIJmuXelR2fy4a4s3YjtkU",
+      "scope": "The target contains the three specified kernels and the complete state and tangent optimization. Other kernels and the separate entropy and Schwarz questions have their own source locations.",
+      "source_statement": "Conjecture 6.3, §6, p. 19, asks for equality in each of Theorem 6.2 (45c)–(45e) for the non-unital qubit CQ family."
+    },
+    "dependencies": "Target.lean imports Mathlib for complex matrices, Hermitian eigendata, real powers, divided slopes and real suprema. Equation (19) and the paper kernel formulas specify those objects.",
+    "domains": "The state and tangent matrices lie in complex dimension two. The channel acts complex linearly. All metric kernel arguments are positive eigenvalue ratios and metric values are real.",
+    "nonvacuity": "The centered state I/2 and tangent σ₁ witness a nonempty ratio set for every admissible pair. Metric positivity ensures a positive denominator and paper inequality (18) gives a finite upper bound.",
+    "preparer": "site-publication-7f007ad4391295ec9c7ded3bee24381cc6d49e9c",
+    "reviewer": "site-review-OYtvJDRwd6kg0I7Gw7_uNRIJmuXelR2fy4a4s3YjtkU",
+    "source_sha256": "b01a4ae642b4aa4bac55c47d13aa51cac2b4943f52fff28450475d880ed1dd90",
+    "target_digest": "c66f40d900eb557483b645e09eba0a8f1c0cf6fa8986f13ae1fc31673cd2252d"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Fumio Hiai",
+      "Mary Beth Ruskai"
+    ],
+    "locator": "§6, Conjecture 6.3 and Theorem 6.2, equations (45c)–(45e), p. 19.",
+    "path": "README.md",
+    "prior_credit": "Hiai and Ruskai give all three lower bounds in Theorem 6.2 and prove geometric-kernel equality on the complete-positivity boundary in Remark 6.5. The cited TrureTuring theorem proves all three equalities throughout the stated parameter range.",
+    "revision": "7f007ad4391295ec9c7ded3bee24381cc6d49e9c",
+    "sha256": "b01a4ae642b4aa4bac55c47d13aa51cac2b4943f52fff28450475d880ed1dd90"
+  },
+  "source_digest": "b01a4ae642b4aa4bac55c47d13aa51cac2b4943f52fff28450475d880ed1dd90",
+  "sources": {
+    "README.md": {
+      "sha256": "b01a4ae642b4aa4bac55c47d13aa51cac2b4943f52fff28450475d880ed1dd90"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix\nopen scoped ComplexOrder\n\ndef hiaiRuskaiSigma1 : Matrix (Fin 2) (Fin 2) ℂ :=\n  !![0, 1; 1, 0]\n\ndef hiaiRuskaiSigma3 : Matrix (Fin 2) (Fin 2) ℂ :=\n  !![1, 0; 0, -1]\n\n/-- The non-unital CQ family of Hiai–Ruskai, §6. -/\nnoncomputable def hiaiRuskaiChannel (alpha tau : ℝ)\n    (X : Matrix (Fin 2) (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=\n  let w0 := Matrix.trace X / 2\n  let w1 := Matrix.trace (hiaiRuskaiSigma1 * X) / 2\n  w0 • (1 : Matrix (Fin 2) (Fin 2) ℂ) +\n    ((alpha : ℂ) * w1) • hiaiRuskaiSigma1 + ((tau : ℂ) * w0) • hiaiRuskaiSigma3\n\n/-- Spectral action of the metric operator from §2.4 in the eigenbasis of rho. -/\nnoncomputable def hiaiRuskaiOmegaHermitian (k : ℝ → ℝ)\n    (rho : Matrix (Fin 2) (Fin 2) ℂ) (h : rho.IsHermitian)\n    (X : Matrix (Fin 2) (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=\n  let U : Matrix (Fin 2) (Fin 2) ℂ := h.eigenvectorUnitary\n  let lam := h.eigenvalues\n  let Y := Uᴴ * X * U\n  let Z : Matrix (Fin 2) (Fin 2) ℂ := fun i j =>\n    ((k (lam i / lam j) / lam j : ℝ) : ℂ) * Y i j\n  U * Z * Uᴴ\n\nnoncomputable def hiaiRuskaiOmega (k : ℝ → ℝ) (rho X : Matrix (Fin 2) (Fin 2) ℂ) :\n    Matrix (Fin 2) (Fin 2) ℂ :=\n  if h : rho.IsHermitian then hiaiRuskaiOmegaHermitian k rho h X else 0\n\nnoncomputable def hiaiRuskaiMetric (k : ℝ → ℝ) (rho A : Matrix (Fin 2) (Fin 2) ℂ) : ℝ :=\n  (Matrix.trace (Aᴴ * hiaiRuskaiOmega k rho A)).re\n\nnoncomputable def hiaiRuskaiRatio (k : ℝ → ℝ) (alpha tau : ℝ)\n    (rho A : Matrix (Fin 2) (Fin 2) ℂ) : ℝ :=\n  hiaiRuskaiMetric k (hiaiRuskaiChannel alpha tau rho) (hiaiRuskaiChannel alpha tau A) /\n    hiaiRuskaiMetric k rho A\n\n/-- Equation (19), with all positive definite states and nonzero traceless Hermitian tangents. -/\nnoncomputable def hiaiRuskaiEta (k : ℝ → ℝ) (alpha tau : ℝ) : ℝ :=\n  sSup {z : ℝ |\n    ∃ rho : {rho : Matrix (Fin 2) (Fin 2) ℂ // rho.PosDef ∧ Matrix.trace rho = 1},\n      ∃ A : Matrix (Fin 2) (Fin 2) ℂ,\n        (A.IsHermitian ∧ Matrix.trace A = 0) ∧ A ≠ 0 ∧\n          z = hiaiRuskaiRatio k alpha tau rho.val A}\n\nnoncomputable def hiaiRuskaiDualWY (x : ℝ) : ℝ :=\n  (1 + Real.sqrt x)^2 / (4*x)\n\ndef hiaiRuskaiAdmissible (alpha tau : ℝ) : Prop :=\n  0 ≤ alpha ∧ 0 < |tau| ∧ |tau| < 1 ∧ alpha^2 + tau^2 ≤ 1\n\n/-- Hiai–Ruskai Conjecture 6.3, equality in all three bounds (45c)–(45e). -/\ndef wishpool_target_prop : Prop :=\n  ∀ alpha tau : ℝ, hiaiRuskaiAdmissible alpha tau →\n    hiaiRuskaiEta hiaiRuskaiDualWY alpha tau =\n        alpha^2 * (1 + Real.sqrt (1-tau^2)) / (2*(1-tau^2)) ∧\n    hiaiRuskaiEta (fun x : ℝ => Real.rpow x (-1/2)) alpha tau =\n        alpha^2 / Real.sqrt (1-tau^2) ∧\n    hiaiRuskaiEta (dslope Real.log 1) alpha tau =\n        alpha^2 * Real.log ((1+tau)/(1-tau)) / (2*tau)\n",
+    "state": "preparing",
+    "target_digest": "c66f40d900eb557483b645e09eba0a8f1c0cf6fa8986f13ae1fc31673cd2252d"
+  },
+  "target_id": "proposition"
+}
