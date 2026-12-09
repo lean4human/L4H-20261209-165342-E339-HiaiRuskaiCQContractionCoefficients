@@ -9,5 +9,34 @@
   "harness_revision": "7c4d354f939d2feac97eac7fb0ee0a1ef09fe091",
   "repository": "lean4human/L4H-20261209-165342-E339-HiaiRuskaiCQContractionCoefficients",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $\\sigma_1,\\sigma_2,\\sigma_3$ be the Pauli matrices and $I$ the $2\\times 2$ identity. For real parameters $\\alpha\\ge0$, $0<|\\tau|<1$ and $\\alpha^2+\\tau^2\\le1$, consider the classical–quantum (CQ) channel $\\Phi_{\\alpha,\\tau}$ on complex $2\\times2$ matrices defined by\n\n$$\n\\Phi_{\\alpha,\\tau}(w_0 I+w_1\\sigma_1+w_2\\sigma_2+w_3\\sigma_3)\n = w_0 I+\\alpha w_1\\sigma_1+\\tau w_0\\sigma_3 .\n$$\n\nFor a metric kernel $\\kappa$, define its Riemannian contraction coefficient by\n\n$$\n\\eta_\\kappa^{\\mathrm{Riem}}(\\Phi)\n = \\sup_{\\substack{\\rho>0,\\ \\operatorname{Tr}\\rho=1\\\\\n                   A=A^*,\\ \\operatorname{Tr}A=0,\\ A\\ne0}}\n   \\frac{\\langle\\Phi(A),\\Omega_{\\Phi(\\rho)}^\\kappa(\\Phi(A))\\rangle}\n        {\\langle A,\\Omega_\\rho^\\kappa(A)\\rangle}.\n$$\n\nHere $\\langle X,Y\\rangle=\\operatorname{Tr}(X^*Y)$, and in an orthonormal eigenbasis of $\\rho$ with eigenvalues $\\lambda_i$,\n\n$$\n(\\Omega_\\rho^\\kappa(X))_{ij}\n = \\frac{\\kappa(\\lambda_i/\\lambda_j)}{\\lambda_j}\\,X_{ij}.\n$$\n\nUse the dual Wigner–Yanase, geometric, and Bogoliubov–Kubo–Mori kernels\n\n$$\n\\kappa_{\\widehat{\\mathrm{WY}}}(x)=\\frac{(1+\\sqrt{x})^2}{4x},\\qquad\n\\kappa_{\\mathrm{geom}}(x)=x^{-1/2},\\qquad\n\\kappa_{\\mathrm{BKM}}(x)=\\frac{\\log x}{x-1}\\quad(x\\ne1).\n$$\n\nwith $\\kappa_{\\mathrm{BKM}}(1)=1$ by continuous extension. Do all three equalities hold for every admissible $(\\alpha,\\tau)$?\n\n$$\n\\begin{aligned}\n\\eta_{\\widehat{\\mathrm{WY}}}^{\\mathrm{Riem}}(\\Phi_{\\alpha,\\tau})\n &=\\frac{\\alpha^2(1+\\sqrt{1-\\tau^2})}{2(1-\\tau^2)},\\\\\n\\eta_{\\mathrm{geom}}^{\\mathrm{Riem}}(\\Phi_{\\alpha,\\tau})\n &=\\frac{\\alpha^2}{\\sqrt{1-\\tau^2}},\\\\\n\\eta_{\\mathrm{BKM}}^{\\mathrm{Riem}}(\\Phi_{\\alpha,\\tau})\n &=\\frac{\\alpha^2}{2\\tau}\\log\\frac{1+\\tau}{1-\\tau}.\n\\end{aligned}\n$$",
+          "title": "Hiai–Ruskai Conjecture 6.3 on exact Riemannian contraction coefficients of qubit CQ channels",
+          "value": "Sharp values quantify how strongly these non-unital qubit channels contract each of the three monotone metrics."
+        },
+        "zh": {
+          "statement": "设 $\\sigma_1,\\sigma_2,\\sigma_3$ 为 Pauli 矩阵，$I$ 为 $2\\times2$ 单位矩阵。对满足 $\\alpha\\ge0$、$0<|\\tau|<1$ 和 $\\alpha^2+\\tau^2\\le1$ 的实参数，考虑复 $2\\times2$ 矩阵上的经典–量子（CQ）信道 $\\Phi_{\\alpha,\\tau}$，其作用为\n\n$$\n\\Phi_{\\alpha,\\tau}(w_0 I+w_1\\sigma_1+w_2\\sigma_2+w_3\\sigma_3)\n = w_0 I+\\alpha w_1\\sigma_1+\\tau w_0\\sigma_3 .\n$$\n\n给定度量核 $\\kappa$，其黎曼收缩系数定义为\n\n$$\n\\eta_\\kappa^{\\mathrm{Riem}}(\\Phi)\n = \\sup_{\\substack{\\rho>0,\\ \\operatorname{Tr}\\rho=1\\\\\n                   A=A^*,\\ \\operatorname{Tr}A=0,\\ A\\ne0}}\n   \\frac{\\langle\\Phi(A),\\Omega_{\\Phi(\\rho)}^\\kappa(\\Phi(A))\\rangle}\n        {\\langle A,\\Omega_\\rho^\\kappa(A)\\rangle}.\n$$\n\n其中 $\\langle X,Y\\rangle=\\operatorname{Tr}(X^*Y)$。在 $\\rho$ 的一组正交归一特征基下，记特征值为 $\\lambda_i$，则\n\n$$\n(\\Omega_\\rho^\\kappa(X))_{ij}\n = \\frac{\\kappa(\\lambda_i/\\lambda_j)}{\\lambda_j}\\,X_{ij}.\n$$\n\n取对偶 Wigner–Yanase 核、几何核和 Bogoliubov–Kubo–Mori 核\n\n$$\n\\kappa_{\\widehat{\\mathrm{WY}}}(x)=\\frac{(1+\\sqrt{x})^2}{4x},\\qquad\n\\kappa_{\\mathrm{geom}}(x)=x^{-1/2},\\qquad\n\\kappa_{\\mathrm{BKM}}(x)=\\frac{\\log x}{x-1}\\quad(x\\ne1).\n$$\n\n并以连续延拓定义 $\\kappa_{\\mathrm{BKM}}(1)=1$。对每组满足上述条件的 $(\\alpha,\\tau)$，下列三个等式是否同时成立？\n\n$$\n\\begin{aligned}\n\\eta_{\\widehat{\\mathrm{WY}}}^{\\mathrm{Riem}}(\\Phi_{\\alpha,\\tau})\n &=\\frac{\\alpha^2(1+\\sqrt{1-\\tau^2})}{2(1-\\tau^2)},\\\\\n\\eta_{\\mathrm{geom}}^{\\mathrm{Riem}}(\\Phi_{\\alpha,\\tau})\n &=\\frac{\\alpha^2}{\\sqrt{1-\\tau^2}},\\\\\n\\eta_{\\mathrm{BKM}}^{\\mathrm{Riem}}(\\Phi_{\\alpha,\\tau})\n &=\\frac{\\alpha^2}{2\\tau}\\log\\frac{1+\\tau}{1-\\tau}.\n\\end{aligned}\n$$",
+          "title": "单量子比特经典–量子信道的精确黎曼收缩系数（Hiai–Ruskai 猜想 6.3）",
+          "value": "三个最优值分别量化这类非保幺量子比特信道对三种单调度量的最大收缩比。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Fumio Hiai",
+          "Mary Beth Ruskai"
+        ],
+        "locator": "§6, Conjecture 6.3 and Theorem 6.2, equations (45c)–(45e), p. 19.",
+        "path": "README.md",
+        "prior_credit": "Hiai and Ruskai give all three lower bounds in Theorem 6.2 and prove geometric-kernel equality on the complete-positivity boundary in Remark 6.5. The cited TrureTuring theorem proves all three equalities throughout the stated parameter range.",
+        "revision": "7f007ad4391295ec9c7ded3bee24381cc6d49e9c",
+        "sha256": "b01a4ae642b4aa4bac55c47d13aa51cac2b4943f52fff28450475d880ed1dd90"
+      },
+      "state": "preparing",
+      "target_digest": "c66f40d900eb557483b645e09eba0a8f1c0cf6fa8986f13ae1fc31673cd2252d"
+    }
+  }
 }
