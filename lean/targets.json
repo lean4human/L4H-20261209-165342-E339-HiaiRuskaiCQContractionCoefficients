@@ -24,6 +24,30 @@
           "value": "三个最优值分别量化这类非保幺量子比特信道对三种单调度量的最大收缩比。"
         }
       },
+      "review": {
+        "boundary_cases": "The disk boundary, α = 0 and both signs of τ are covered. τ = 0 has the unital coefficient in Theorem 6.1. At |τ| = 1 the output is pure and the source uses its support convention for the metric.",
+        "correspondence": {
+          "conclusion": "For every admissible pair the three coefficients equal the dual WY, geometric and BKM right-hand sides in (45c), (45d) and (45e) respectively.",
+          "correspondence": "Each exact manuscript excerpt has a matching frozen Lean fragment. The adjoining universal binder and conjunction encode the original request to prove all three lower bounds are optimal.",
+          "definitions": "The channel agrees by Pauli trace orthogonality. The spectral metric and quotient agree with §2.1 and §2.4, and all three kernels match the source.",
+          "hypotheses": "The formal domain uses real α and τ, 0 ≤ α, 0 < |τ| < 1 and α² + τ² ≤ 1. Input states are positive definite with trace one and tangents are nonzero traceless Hermitian matrices.",
+          "reviewer": "site-review-OYtvJDRwd6kg0I7Gw7_uNRIJmuXelR2fy4a4s3YjtkU",
+          "scope": "The target contains the three specified kernels and the complete state and tangent optimization. Other kernels and the separate entropy and Schwarz questions have their own source locations.",
+          "source_statement": "Conjecture 6.3, §6, p. 19, asks for equality in each of Theorem 6.2 (45c)–(45e) for the non-unital qubit CQ family."
+        },
+        "dependencies": "Target.lean imports Mathlib for complex matrices, Hermitian eigendata, real powers, divided slopes and real suprema. Equation (19) and the paper kernel formulas specify those objects.",
+        "domains": "The state and tangent matrices lie in complex dimension two. The channel acts complex linearly. All metric kernel arguments are positive eigenvalue ratios and metric values are real.",
+        "evidence": {
+          "audit_sha256": "a6d791b6d552b2b761d27f0d671b2068230c9acf4c9ffaf438859f5fdfdbb07f",
+          "owner_pull_request": 1,
+          "proposal_sha256": "a29dcbc6d3182f5a41ed46e32f7b5288a9c50c8f3bbf6194aed40e164a40dae6"
+        },
+        "nonvacuity": "The centered state I/2 and tangent σ₁ witness a nonempty ratio set for every admissible pair. Metric positivity ensures a positive denominator and paper inequality (18) gives a finite upper bound.",
+        "preparer": "site-publication-7f007ad4391295ec9c7ded3bee24381cc6d49e9c",
+        "reviewer": "site-review-OYtvJDRwd6kg0I7Gw7_uNRIJmuXelR2fy4a4s3YjtkU",
+        "source_sha256": "b01a4ae642b4aa4bac55c47d13aa51cac2b4943f52fff28450475d880ed1dd90",
+        "target_digest": "c66f40d900eb557483b645e09eba0a8f1c0cf6fa8986f13ae1fc31673cd2252d"
+      },
       "source": {
         "authors": [
           "Fumio Hiai",
@@ -35,7 +59,7 @@
         "revision": "7f007ad4391295ec9c7ded3bee24381cc6d49e9c",
         "sha256": "b01a4ae642b4aa4bac55c47d13aa51cac2b4943f52fff28450475d880ed1dd90"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "c66f40d900eb557483b645e09eba0a8f1c0cf6fa8986f13ae1fc31673cd2252d"
     }
   }
